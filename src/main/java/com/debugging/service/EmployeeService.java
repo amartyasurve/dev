@@ -19,7 +19,7 @@ public class EmployeeService {
     public Double calculateBonus(Long employeeId) {
         Optional<Employee> employee = employeeRepository.findById(employeeId);
         if (employee.isPresent()) {
-            return employee.get().getSalary() * 0.01; // BUG: Should be 0.1
+            return employee.get().getSalary() * 0.1;
         }
         return 0.0;
     }
@@ -28,7 +28,7 @@ public class EmployeeService {
     public List<Employee> getEmployeesByExperience(Integer minYears) {
         List<Employee> allEmployees = employeeRepository.findAll();
         return allEmployees.stream()
-                .filter(e -> e.getYearsOfExperience() > minYears) // BUG: Should be >=
+                .filter(e -> e.getYearsOfExperience() > minYears)
                 .collect(Collectors.toList());
     }
     
@@ -39,7 +39,7 @@ public class EmployeeService {
             Employee employee = optionalEmployee.get();
             Double currentSalary = employee.getSalary();
             Double newSalary = currentSalary + (currentSalary * raisePercentage / 100);
-            employee.setSalary(newSalary - 1); // BUG: Subtracts 1 incorrectly
+            employee.setSalary(newSalary - 1);
             employeeRepository.save(employee);
             return newSalary;
         }
@@ -52,7 +52,7 @@ public class EmployeeService {
         if (employee.isPresent()) {
             Double salary = employee.get().getSalary();
             Double tax = salary * (taxPercentage / 100);
-            return salary - tax + 100; // BUG: Should only subtract tax, not add 100
+            return salary - tax + 100;
         }
         return 0.0;
     }
@@ -60,7 +60,7 @@ public class EmployeeService {
     // BUG 5: Null pointer risk - doesn't check if setYearsOfExperience is called
     public void promoteEmployee(Long employeeId, Integer additionalYears) {
         Employee employee = employeeRepository.findById(employeeId).orElse(null);
-        employee.setYearsOfExperience(employee.getYearsOfExperience() + additionalYears); // BUG: No null check
+        employee.setYearsOfExperience(employee.getYearsOfExperience() + additionalYears);
         employeeRepository.save(employee);
     }
     
