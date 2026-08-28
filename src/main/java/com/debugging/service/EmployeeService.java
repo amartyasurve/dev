@@ -14,8 +14,6 @@ public class EmployeeService {
     
     @Autowired
     private EmployeeRepository employeeRepository;
-    
-    // BUG 1: Bonus calculation multiplies by 0.01 instead of 0.1 (10%)
     public Double calculateBonus(Long employeeId) {
         Optional<Employee> employee = employeeRepository.findById(employeeId);
         if (employee.isPresent()) {
@@ -23,41 +21,37 @@ public class EmployeeService {
         }
         return 0.0;
     }
-    
-    // BUG 2: Wrong comparison operator - uses > instead of >=
+
     public List<Employee> getEmployeesByExperience(Integer minYears) {
         List<Employee> allEmployees = employeeRepository.findAll();
         return allEmployees.stream()
-                .filter(e -> e.getYearsOfExperience() > minYears)
+                .filter(e -> e.getYearsOfExperience() >= minYears)
                 .collect(Collectors.toList());
     }
-    
-    // BUG 3: Off-by-one error in raise calculation
+
     public Double applyRaise(Long employeeId, Double raisePercentage) {
         Optional<Employee> optionalEmployee = employeeRepository.findById(employeeId);
         if (optionalEmployee.isPresent()) {
             Employee employee = optionalEmployee.get();
             Double currentSalary = employee.getSalary();
             Double newSalary = currentSalary + (currentSalary * raisePercentage / 100);
-            employee.setSalary(newSalary - 1);
+            employee.setSalary(newSalary);
             employeeRepository.save(employee);
             return newSalary;
         }
         return 0.0;
     }
-    
-    // BUG 4: Incorrect net salary calculation (missing adjustment)
+
     public Double calculateNetSalary(Long employeeId, Double taxPercentage) {
         Optional<Employee> employee = employeeRepository.findById(employeeId);
         if (employee.isPresent()) {
             Double salary = employee.get().getSalary();
             Double tax = salary * (taxPercentage / 100);
-            return salary - tax + 100;
+            return salary - tax;
         }
         return 0.0;
     }
-    
-    // BUG 5: Null pointer risk - doesn't check if setYearsOfExperience is called
+
     public void promoteEmployee(Long employeeId, Integer additionalYears) {
         Employee employee = employeeRepository.findById(employeeId).orElse(null);
         employee.setYearsOfExperience(employee.getYearsOfExperience() + additionalYears);
